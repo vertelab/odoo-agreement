@@ -7,7 +7,12 @@
     'version': '18.0.1.0.0',
     'category': 'Agreement',
     'author': 'Vertel Sverige AB',
-    'depends': ['agreement', 'gdpr_inventory'],
+    # agreement_legal, not agreement: without it an agreement has no version
+    # (only start and end dates), and a DPA that cannot say which version is
+    # in force cannot be acknowledged against. See OCA agreement_legal
+    # create_new_version(), which keeps the previous version as an inactive
+    # copy — so _get_agreement_coverage() only ever sees current ones.
+    'depends': ['agreement_legal', 'gdpr_inventory'],
     'description': '''
 GDPR Bridge
 ===========
