@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+
+    <!-- A valid processing agreement is not the same as a known one. This
+         block answers the second question, next to the first, on the same
+         form — because they are the same conversation with an inspector:
+         "do you have an agreement" and "does the person doing this know what
+         it allows" are asked together.
+
+         Guarded on the fields existing: gdpr_inventory_ack is what provides
+         them, and the bridge does not depend on it. -->
+
+    <record id="view_gdpr_inventory_form_ack_coverage" model="ir.ui.view">
+        <field name="name">gdpr.inventory.form.ack.coverage</field>
+        <field name="model">gdpr.inventory</field>
+        <field name="inherit_id" ref="gdpr_inventory.view_gdpr_inventory_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Kvitteringar" name="acknowledgements"
+                      groups="base.group_user">
+                    <group>
+                        <group string="Täckning">
+                            <field name="acknowledgement_count"/>
+                            <field name="acknowledgement_stale_count"
+                                   decoration-warning="acknowledgement_stale_count &gt; 0"/>
+                            <field name="ack_required_role_ids"
+                                   widget="many2many_tags"/>
+                        </group>
+                    </group>
+                    <field name="acknowledgement_ids">
+                        <list decoration-danger="is_stale">
+                            <field name="employee_id"/>
+                            <field name="version"/>
+                            <field name="is_stale" widget="boolean_toggle" readonly="1"/>
+                            <field name="acknowledged_on"/>
+                            <field name="method"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

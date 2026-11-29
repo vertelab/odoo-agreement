@@ -12,7 +12,13 @@
     # in force cannot be acknowledged against. See OCA agreement_legal
     # create_new_version(), which keeps the previous version as an inactive
     # copy — so _get_agreement_coverage() only ever sees current ones.
-    'depends': ['agreement_legal', 'gdpr_inventory'],
+    # gdpr_inventory_ack is here so the acknowledgement coverage can be shown
+    # next to the agreement status: "do you have a processing agreement" and
+    # "does the person doing this know what it allows" are asked together.
+    # The cost is that everyone installing the bridge also gets document_ack
+    # and hr. That is accepted — an inventory without a responsible person is
+    # not a thing, and the acknowledgement is the point of the bridge.
+    'depends': ['agreement_legal', 'gdpr_inventory', 'gdpr_inventory_ack'],
     'description': '''
 GDPR Bridge
 ===========
@@ -36,6 +42,7 @@ GDPR Bridge
         'data/agreement_type_data.xml',
         'views/gdpr_inventory_views.xml',
         'views/agreement_views.xml',
+        'views/gdpr_inventory_ack_views.xml',
         'data/agreement_gdpr_cron.xml',
     ],
     'installable': True,
