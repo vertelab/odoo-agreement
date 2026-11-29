@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  The GDPR instrument set. ``domain`` stays 'purchase': a data processing
+  agreement we sign with a supplier is a purchase agreement in the model's
+  sense, and adding a third domain would require a change to ``agreement``
+  itself (design.md D2).
+
+  noupdate="1" so an upgrade never overwrites a customer's own adaptations of
+  these types — and so the fixed xmlids keep pointing at the same record.
+-->
+<odoo>
+    <data noupdate="1">
+
+        <record id="agreement_type_dpa" model="agreement.type">
+            <field name="name">Data Processing Agreement (Article 28)</field>
+            <field name="domain">purchase</field>
+        </record>
+
+        <record id="agreement_type_scc" model="agreement.type">
+            <field name="name">Standard Contractual Clauses (Article 46)</field>
+            <field name="domain">purchase</field>
+        </record>
+
+        <record id="agreement_type_joint_controller" model="agreement.type">
+            <field name="name">Joint Controller Arrangement (Article 26)</field>
+            <field name="domain">purchase</field>
+        </record>
+
+        <record id="agreement_type_confidentiality" model="agreement.type">
+            <field name="name">Confidentiality Undertaking</field>
+            <field name="domain">purchase</field>
+        </record>
+
+    </data>
+</odoo>

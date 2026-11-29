@@ -72,6 +72,13 @@ aktiveringen.
 vanlig selection. Bryggan måste antingen lägga till en, eller spärra i
 `write()`. **Open question 1.**
 
+**Beslut (open question 1):** spärren ligger i `write()` på `gdpr.inventory`
+via inherit. Ingen action läggs till — inventeringens statusbar är oförändrad.
+Den fyrar bara när `state` skrivs till `active` på en post som inte redan är
+`active`, och bara när `agreement_state` är `expired`. `missing` blockerar
+aldrig. Ett `write()` som inte rör `state` (t.ex. byte av namn) går igenom
+oavsett avtalsstatus.
+
 ## Risks / Trade-offs
 
 | Risk | Mitigering |
@@ -102,3 +109,26 @@ vanlig selection. Bryggan måste antingen lägga till en, eller spärra i
 2. **Vilka varningsfönster?** 30 dagar innan utgång? 90?
 3. **Ska `agreement` få en `gdpr_inventory_ids`-invers, eller bara Many2many
    från inventeringen?** Inversen gör avtalet sökbart från GDPR-hållet.
+
+### Beslut på open questions
+
+1. **Aktiveringsspärr:** `write()` på `gdpr.inventory`, se D4 ovan.
+2. **Varningsfönster:** 30 dagar innan `end_date`
+   (`EXPIRY_WARNING_DAYS` i `models/gdpr_inventory.py`).
+3. **Invers:** båda riktningarna läggs — `agreement_ids` på inventeringen och
+   `gdpr_inventory_ids` på `agreement`. De delar relationstabellen
+   `gdpr_inventory_agreement_rel`, så det finns en koppling, inte två.
+
+### Vad som räknas som täckande avtal
+
+`agreement_state` räknar bara avtal vars `agreement_type_id` är någon av de
+fyra GDPR-typerna — utom *Confidentiality Undertaking*, som inte i sig reglerar
+en behandling. Ett avtal av annan typ (t.ex. ett vanligt inköpsavtal) täcker
+alltså inte inventeringen. Ett utgånget avtal som ersatts av ett giltigt (förnyelse)
+blockerar inte: spärren ser bara på om något giltigt avtal finns kvar.
+
+### Notifiering
+
+`_cron_agreement_expiry_notify` (dygnscron) postar `agreement_warning` som
+chatter-anteckning till inventeringens `user_id` när `agreement_state` är
+`expiring` eller `expired`.

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+
+    <record id="view_gdpr_inventory_form_agreement" model="ir.ui.view">
+        <field name="name">gdpr.inventory.form.agreement</field>
+        <field name="model">gdpr.inventory</field>
+        <field name="inherit_id" ref="gdpr_inventory.view_gdpr_inventory_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <div
+                    class="alert alert-warning"
+                    role="alert"
+                    invisible="not agreement_warning"
+                >
+                    <field name="agreement_warning" readonly="1"/>
+                </div>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Agreements" name="agreements">
+                    <group>
+                        <field name="agreement_state"/>
+                    </group>
+                    <field name="agreement_ids">
+                        <list>
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="agreement_type_id"/>
+                            <field name="partner_id"/>
+                            <field name="signature_date"/>
+                            <field name="start_date"/>
+                            <field name="end_date"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_gdpr_inventory_list_agreement" model="ir.ui.view">
+        <field name="name">gdpr.inventory.list.agreement</field>
+        <field name="model">gdpr.inventory</field>
+        <field name="inherit_id" ref="gdpr_inventory.view_gdpr_inventory_tree"/>
+        <field name="arch" type="xml">
+            <field name="state" position="after">
+                <field name="agreement_state" optional="show"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_gdpr_inventory_search_agreement" model="ir.ui.view">
+        <field name="name">gdpr.inventory.search.agreement</field>
+        <field name="model">gdpr.inventory</field>
+        <field name="inherit_id" ref="gdpr_inventory.view_gdpr_inventory_filter"/>
+        <field name="arch" type="xml">
+            <filter name="type" position="before">
+                <filter
+                    name="agreement_missing"
+                    string="Agreement missing"
+                    domain="[('agreement_state', '=', 'missing')]"
+                />
+                <filter
+                    name="agreement_expiring"
+                    string="Agreement expiring"
+                    domain="[('agreement_state', '=', 'expiring')]"
+                />
+                <filter
+                    name="agreement_expired"
+                    string="Agreement expired"
+                    domain="[('agreement_state', '=', 'expired')]"
+                />
+                <separator/>
+            </filter>
+            <filter name="group_by_role" position="after">
+                <filter
+                    name="group_by_agreement_state"
+                    string="Agreement Status"
+                    context="{'group_by': 'agreement_state'}"
+                />
+            </filter>
+        </field>
+    </record>
+
+</odoo>

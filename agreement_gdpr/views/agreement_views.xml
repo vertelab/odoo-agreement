@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+
+    <record id="agreement_form_gdpr" model="ir.ui.view">
+        <field name="name">agreement.form.gdpr</field>
+        <field name="model">agreement</field>
+        <field name="inherit_id" ref="agreement.agreement_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="GDPR" name="gdpr" invisible="not gdpr_inventory_ids">
+                    <field name="gdpr_inventory_ids">
+                        <list>
+                            <field name="name"/>
+                            <field name="role"/>
+                            <field name="company_id"/>
+                            <field name="state"/>
+                            <field name="agreement_state"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
