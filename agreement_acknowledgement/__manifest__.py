@@ -20,7 +20,7 @@
 
 {
     'name': 'Agreement: Acknowledgement',
-    'version': '1.0',
+    'version': '1.1',
     # Version ledger: 18.0 = Odoo version. 1 = Major. Non regressionable code.
     # 0 = Minor. 1 = Bug fixes
     'summary': 'Who in the organisation has read the agreement now in force.',

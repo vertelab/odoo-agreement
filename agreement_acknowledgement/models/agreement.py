@@ -35,9 +35,24 @@ class Agreement(models.Model):
         "document.ack.role", string="Must be known by",
         help="The staff groups that have to be informed of this agreement.",
     )
+    # Reference kan inte vara inverse för en One2many — fältet lagrar
+    # "model,id" som en sträng, och ORM:en kräver en kolumn som pekar tillbaka.
+    # En compute med search gör samma sak och tål att målet raderas.
     acknowledgement_ids = fields.One2many(
-        "document.acknowledgement", "res_id", string="Acknowledgements",
+        "document.acknowledgement", string="Acknowledgements",
+        compute="_compute_acknowledgement_ids",
+        search="_search_acknowledgement_ids",
     )
+
+    def _compute_acknowledgement_ids(self):
+        for rec in self:
+            rec.acknowledgement_ids = self.env["document.acknowledgement"].search([
+                ("source", "=", "agreement,%s" % rec.id),
+            ])
+
+    def _search_acknowledgement_ids(self, operator, value):
+        return [("source", "=", "agreement,%s" % value)]
+
     acknowledgement_count = fields.Integer(
         compute="_compute_acknowledgement_stats",
     )
@@ -83,13 +98,10 @@ class Agreement(models.Model):
             "res_model": "document.acknowledgement",
             "view_mode": "list,form",
             "domain": [
-                ("res_model", "=", "agreement"),
-                ("res_id", "=", self.id),
+                ("source", "=", "agreement,%s" % self.id),
             ],
             "context": {
-                "default_res_model": "agreement",
-                "default_res_id": self.id,
-                "default_res_name": self.display_name,
+                "default_source": "agreement,%s" % self.id,
             },
         }
 
@@ -103,9 +115,7 @@ class Agreement(models.Model):
             "view_mode": "form",
             "target": "new",
             "context": {
-                "default_res_model": "agreement",
-                "default_res_id": self.id,
-                "default_res_name": self.display_name,
+                "default_source": "agreement,%s" % self.id,
             },
         }
 

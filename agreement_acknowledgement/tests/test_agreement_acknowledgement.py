@@ -52,8 +52,8 @@ class TestAgreementAcknowledgement(TransactionCase):
         self.agreement.version = 1
         ack = self.Ack.create({
             "employee_id": self.employee.id,
-            "res_model": "agreement",
-            "res_id": self.agreement.id,
+            "source": "agreement,%s" % self.agreement.id,
+            "state": "done",
         })
         self.assertEqual(ack.version, "v1")
         # revision is already 1 after create — which is exactly why it is
@@ -65,8 +65,8 @@ class TestAgreementAcknowledgement(TransactionCase):
         self.agreement.version = 1
         ack = self.Ack.create({
             "employee_id": self.employee.id,
-            "res_model": "agreement",
-            "res_id": self.agreement.id,
+            "source": "agreement,%s" % self.agreement.id,
+            "state": "done",
         })
         self.agreement.version = 2
         ack.env.invalidate_all()
@@ -78,8 +78,8 @@ class TestAgreementAcknowledgement(TransactionCase):
         self.agreement.version = 1
         ack = self.Ack.create({
             "employee_id": self.employee.id,
-            "res_model": "agreement",
-            "res_id": self.agreement.id,
+            "source": "agreement,%s" % self.agreement.id,
+            "state": "done",
         })
         self.agreement.revision = 5
         ack.env.invalidate_all()
@@ -96,8 +96,8 @@ class TestAgreementAcknowledgement(TransactionCase):
 
         self.Ack.create({
             "employee_id": self.employee.id,
-            "res_model": "agreement",
-            "res_id": self.agreement.id,
+            "source": "agreement,%s" % self.agreement.id,
+            "state": "done",
         })
         coverage = self.agreement._acknowledgement_coverage()
         self.assertIn(self.employee, coverage["ok"])
